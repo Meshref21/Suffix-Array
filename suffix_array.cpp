@@ -13,44 +13,78 @@ struct Tag
    int r2;  // rank of second half (the 2^k chars after that), -1 if out of range
 };
 
-// ---------- [Member 2] Merge sort on tags: by r1, then r2 ----------
-bool lessTag(Tag& a, Tag& b)
+
+bool lessTag(const Tag& a, const Tag& b)
 {
-   if(a.r1!=b.r1) return a.r1<b.r1;
-   return a.r2<b.r2;
+    if (a.r1 != b.r1)
+    {
+        return a.r1 < b.r1;
+    }
+      
+      return a.r2 < b.r2;
 }
 
-void mergeSort(Tag* a, Tag* tmp, int l, int r)  // sorts [l, r)
+void mergeSort(Tag* a, Tag* tmp, int l, int r)
 {
-   if(r-l<=1) return;
-   int m=(l+r)/2;
-   int i, j, k;
+    if (r - l <= 1)
+    {
+        return;
+    }
 
-   mergeSort(a, tmp, l, m);
-   mergeSort(a, tmp, m, r);
+    int m = (l + r) / 2;
 
-   i=l; j=m;
-   for(k=l; k<r; k++)
-   {
-      if(i>=m)
-      {
-         tmp[k]=a[j]; j++;
-      }
-      else if(j>=r)
-      {
-         tmp[k]=a[i]; i++;
-      }
-      else if(lessTag(a[j], a[i]))
-      {
-         tmp[k]=a[j]; j++;
-      }
-      else
-      {
-         tmp[k]=a[i]; i++;
-      }
-   }
-   for(k=l; k<r; k++) a[k]=tmp[k];
+    mergeSort(a, tmp, l, m);
+    mergeSort(a, tmp, m, r);
+
+    int i = l;
+    int j = m;
+    int k = l;
+
+    // Merge the two sorted halves
+    while (true)
+    {
+        if (i >= m || j >= r)
+        {
+            break;
+        }
+
+        if (lessTag(a[i], a[j]))
+        {
+            tmp[k] = a[i];
+            i++;
+        }
+        else
+        {
+            tmp[k] = a[j];
+            j++;
+        }
+
+        k++;
+    }
+
+    // Copy remaining elements from the left half
+    while (i < m)
+    {
+        tmp[k] = a[i];
+        i++;
+        k++;
+    }
+
+    // Copy remaining elements from the right half
+    while (j < r)
+    {
+        tmp[k] = a[j];
+        j++;
+        k++;
+    }
+
+    // Copy the merged result back into the original array
+    for (k = l; k < r; k++)
+    {
+        a[k] = tmp[k];
+    }
 }
+
 
 // ---------- [Member 3] Linear scan: sorted tags -> new rank per suffix id ----------
 // Equal tags get equal rank; rank increases by 1 whenever the tag changes (dense ranks).
